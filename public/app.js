@@ -51,6 +51,10 @@ let monthlyTrendChart = null;
 let revenueByMonthChart = null;
 let quantityByMonthChart = null;
 
+function isChartJsLoaded() {
+    return typeof Chart !== 'undefined' && Chart;
+}
+
 // Initialize on page load
 document.addEventListener('DOMContentLoaded', () => {
     initializeNavigation();
@@ -139,7 +143,7 @@ function updateDashboard(data) {
 
 function createDashboardChart(data) {
     const ctx = document.getElementById('dashboardChart')?.getContext('2d');
-    if (!ctx) return;
+    if (!ctx || !isChartJsLoaded()) return;
     
     if (dashboardChart) {
         dashboardChart.destroy();
@@ -211,7 +215,7 @@ async function loadSegmentasi() {
 
 function createSegmentDistChart(summary) {
     const ctx = document.getElementById('segmentDistChart')?.getContext('2d');
-    if (!ctx) return;
+    if (!ctx || !isChartJsLoaded()) return;
     
     if (segmentDistChart) {
         segmentDistChart.destroy();
@@ -254,7 +258,7 @@ function createSegmentDistChart(summary) {
 
 function createMonetaryPerSegmentChart(summary) {
     const ctx = document.getElementById('monetaryPerSegmentChart')?.getContext('2d');
-    if (!ctx) return;
+    if (!ctx || !isChartJsLoaded()) return;
     
     if (monetaryPerSegmentChart) {
         monetaryPerSegmentChart.destroy();
@@ -380,7 +384,7 @@ async function loadMusiman() {
 
 function createMonthlyTrendChart(monthlyTrend) {
     const ctx = document.getElementById('monthlyTrendChart')?.getContext('2d');
-    if (!ctx) return;
+    if (!ctx || !isChartJsLoaded()) return;
     
     if (monthlyTrendChart) {
         monthlyTrendChart.destroy();
@@ -456,7 +460,7 @@ function createMonthlyTrendChart(monthlyTrend) {
 
 function createRevenueByMonthChart(monthlyTrend) {
     const ctx = document.getElementById('revenueByMonthChart')?.getContext('2d');
-    if (!ctx) return;
+    if (!ctx || !isChartJsLoaded()) return;
     
     if (revenueByMonthChart) {
         revenueByMonthChart.destroy();
@@ -499,7 +503,7 @@ function createRevenueByMonthChart(monthlyTrend) {
 
 function createQuantityByMonthChart(monthlyTrend) {
     const ctx = document.getElementById('quantityByMonthChart')?.getContext('2d');
-    if (!ctx) return;
+    if (!ctx || !isChartJsLoaded()) return;
     
     if (quantityByMonthChart) {
         quantityByMonthChart.destroy();
