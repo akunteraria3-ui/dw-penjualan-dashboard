@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Laporan Pengambilan Keputusan - DW Penjualan</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.js"></script>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <h1>📊 Laporan Pengambilan Keputusan</h1>
+                <p>Segmentasi Pelanggan & Optimasi Inventaris Berdasarkan Pola Musiman</p>
+            </div>
+        </header>
+
+        <div class="main-layout">
+            <!-- Sidebar Navigation -->
+            <nav class="sidebar">
+                <ul class="nav-menu">
+                    <li><a href="#" class="nav-link active" data-section="dashboard">📈 Dashboard</a></li>
+                    <li><a href="#" class="nav-link" data-section="segmentasi">👥 Segmentasi Pelanggan</a></li>
+                    <li><a href="#" class="nav-link" data-section="musiman">📅 Analisis Musiman</a></li>
+                </ul>
+            </nav>
+
+            <!-- Main Content -->
+            <main class="content">
+            <!-- Loading Indicator -->
+            <div id="loading" class="loading-spinner" style="display: none;">
+                <div class="spinner"></div>
+                <p>Memuat data...</p>
+            </div>
+
+            <!-- Dashboard Section -->
+            <section id="dashboard" class="section active">
+                <h2>Dashboard Overview</h2>
+                
+                <!-- KPI Cards -->
+                <div class="kpi-container">
+                    <div class="kpi-card">
+                        <h3>Total Pelanggan</h3>
+                        <p id="totalCustomers" class="kpi-value">-</p>
+                    </div>
+                    <div class="kpi-card">
+                        <h3>Total Transaksi</h3>
+                        <p id="totalTransactions" class="kpi-value">-</p>
+                    </div>
+                    <div class="kpi-card">
+                        <h3>Total Revenue</h3>
+                        <p id="totalRevenue" class="kpi-value">-</p>
+                    </div>
+                    <div class="kpi-card">
+                        <h3>Rata-rata Transaksi</h3>
+                        <p id="avgTransaction" class="kpi-value">-</p>
+                    </div>
+                    <div class="kpi-card">
+                        <h3>Total Produk</h3>
+                        <p id="totalProducts" class="kpi-value">-</p>
+                    </div>
+                </div>
+
+                <div class="chart-container">
+                    <h3>Ringkasan Data</h3>
+                    <canvas id="dashboardChart"></canvas>
+                </div>
+            </section>
+
+            <!-- Segmentasi Pelanggan Section -->
+            <section id="segmentasi" class="section">
+                <h2>Data Segmentasi Pelanggan</h2>
+                <p class="section-description">Analisis RFM (Recency, Frequency, Monetary) untuk menunjukkan segmentasi pelanggan dalam kategori VIP, Loyal, dan Casual.</p>
+                
+                <!-- Segment Distribution Chart -->
+                <div class="chart-wrapper">
+                    <div class="chart-item">
+                        <h3>Distribusi Segmen Pelanggan</h3>
+                        <canvas id="segmentDistChart"></canvas>
+                    </div>
+                    <div class="chart-item">
+                        <h3>Nilai Monetari per Segmen</h3>
+                        <canvas id="monetaryPerSegmentChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Segment Details Table -->
+                <div class="table-container">
+                    <h3>Detail Pelanggan per Segmen</h3>
+                    <div class="filter-controls">
+                        <label for="segmentFilter">Filter Segmen:</label>
+                        <select id="segmentFilter" onchange="filterSegmentTable()">
+                            <option value="">Semua Segmen</option>
+                        </select>
+                    </div>
+                    <table id="segmentTable">
+                        <thead>
+                            <tr>
+                                <th>Pelanggan</th>
+                                <th>Segmen</th>
+                                <th>Recency (hari)</th>
+                                <th>Frequency</th>
+                                <th>Monetary (USD)</th>
+                                <th>RFM Score</th>
+                            </tr>
+                        </thead>
+                        <tbody id="segmentTableBody">
+                            <tr><td colspan="6" class="no-data">Memuat data...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Segment Analysis -->
+                <div class="analysis-section">
+                    <h3>Rekomendasi Strategi per Segmen</h3>
+                    <div class="recommendations">
+                        <div class="recommendation-card vip">
+                            <h4>VIP 🏆</h4>
+                            <p><strong>Ciri:</strong> Recency tinggi, Frequency tinggi, Monetary tinggi</p>
+                            <p><strong>Rekomendasi:</strong></p>
+                            <ul>
+                                <li>Berikan reward eksklusif dan VIP benefits</li>
+                                <li>Tawarkan produk premium dan limited edition</li>
+                                <li>Ajak mereka untuk menjadi brand ambassador</li>
+                            </ul>
+                        </div>
+                        <div class="recommendation-card loyal">
+                            <h4>Loyal ⭐</h4>
+                            <p><strong>Ciri:</strong> Recency baik, Frequency tinggi, Monetary baik</p>
+                            <p><strong>Rekomendasi:</strong></p>
+                            <ul>
+                                <li>Pertahankan dengan loyalty program yang menarik</li>
+                                <li>Tawarkan early access ke produk baru</li>
+                                <li>Personalisasi komunikasi dan penawaran</li>
+                            </ul>
+                        </div>
+                        <div class="recommendation-card casual">
+                            <h4>Casual 📈</h4>
+                            <p><strong>Ciri:</strong> Recency sedang, Frequency rendah, Monetary rendah</p>
+                            <p><strong>Rekomendasi:</strong></p>
+                            <ul>
+                                <li>Tingkatkan engagement dengan promosi yang relevan</li>
+                                <li>Tawarkan diskon atau bundling untuk mendorong pembelian</li>
+                                <li>Kirim reminder sopan dan follow-up tepat waktu</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Analisis Musiman Section -->
+            <section id="musiman" class="section">
+                <h2>Optimasi Inventaris Berdasarkan Pola Musiman</h2>
+                <p class="section-description">Analisis tren penjualan bulanan dan pola musiman per produk untuk mengoptimalkan manajemen inventaris.</p>
+                
+                <!-- Monthly Trend -->
+                <div class="chart-item full-width">
+                    <h3>Tren Penjualan Bulanan (Revenue & Quantity)</h3>
+                    <canvas id="monthlyTrendChart"></canvas>
+                </div>
+
+                <!-- Category Analysis -->
+                <div class="chart-wrapper">
+                    <div class="chart-item">
+                        <h3>Revenue per Bulan</h3>
+                        <canvas id="revenueByMonthChart"></canvas>
+                    </div>
+                    <div class="chart-item">
+                        <h3>Quantity per Bulan</h3>
+                        <canvas id="quantityByMonthChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Product Pattern Details -->
+                <div class="table-container">
+                    <h3>Detail Pola Musiman per Produk</h3>
+                    <div class="filter-controls">
+                        <label for="productFilter">Filter Produk:</label>
+                        <select id="productFilter" onchange="filterProductTable()">
+                            <option value="">Semua Produk</option>
+                        </select>
+                    </div>
+                    <table id="productTable">
+                        <thead>
+                            <tr>
+                                <th>Produk</th>
+                                <th>Kategori</th>
+                                <th>Tahun</th>
+                                <th>Bulan</th>
+                                <th>Quantity</th>
+                                <th>Revenue (USD)</th>
+                                <th>Rata-rata Transaksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="productTableBody">
+                            <tr><td colspan="7" class="no-data">Memuat data...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Seasonality Analysis -->
+                <div class="analysis-section">
+                    <h3>Insight & Rekomendasi Optimasi Inventaris</h3>
+                    <div class="insights">
+                        <div class="insight-card">
+                            <h4>📊 Identifikasi Pola Musiman</h4>
+                            <p>Produk dengan fluktuasi permintaan tinggi memerlukan manajemen stok yang lebih cermat. Identifikasi periode puncak dan rendah untuk setiap produk.</p>
+                        </div>
+                        <div class="insight-card">
+                            <h4>🎯 Strategi Inventory Control</h4>
+                            <ul>
+                                <li><strong>Periode Puncak:</strong> Tingkatkan safety stock 30-50% untuk menghindari stockout</li>
+                                <li><strong>Periode Rendah:</strong> Kurangi pemesanan dan fokus pada promotional activities</li>
+                                <li><strong>Lead Time:</strong> Koordinasi dengan supplier untuk fleksibilitas produksi</li>
+                            </ul>
+                        </div>
+                        <div class="insight-card">
+                            <h4>💡 Optimasi Biaya & Efisiensi</h4>
+                            <ul>
+                                <li>Terapkan Just-In-Time (JIT) untuk produk dengan pola musiman yang jelas</li>
+                                <li>Negosiasi harga khusus untuk pembelian di luar periode puncak</li>
+                                <li>Manfaatkan demand forecasting untuk perencanaan lebih akurat</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>

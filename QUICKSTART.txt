@@ -1,0 +1,136 @@
+╔════════════════════════════════════════════════════════════════╗
+║  DW PENJUALAN - LAPORAN PENGAMBILAN KEPUTUSAN                  ║
+║  Segmentasi Pelanggan & Optimasi Inventaris Musiman           ║
+╚════════════════════════════════════════════════════════════════╝
+
+📦 APLIKASI YANG TELAH DIBUAT:
+
+Backend:
+  ✓ server.js - Express server dengan 3 API endpoints
+  ✓ .env - Konfigurasi database
+  ✓ verify-db.js - Verifikasi koneksi database
+
+Frontend:
+  ✓ public/index.html - UI dashboard & reporting
+  ✓ public/styles.css - Styling responsive
+  ✓ public/app.js - Chart.js visualisasi & API calls
+
+Dokumentasi:
+  ✓ README.md - Dokumentasi lengkap
+  ✓ SETUP_INSTRUCTIONS.md - Panduan setup detail
+  ✓ package.json - Dependencies
+
+Script:
+  ✓ run.bat - Batch script untuk menjalankan aplikasi
+
+════════════════════════════════════════════════════════════════
+
+🚀 QUICK START (Jika sudah punya PostgreSQL + database):
+
+1. Buka PowerShell/Terminal di folder: d:\muhammad hanafi\pert12
+
+2. Install dependencies (pertama kali saja):
+   npm install
+
+3. Verifikasi database connection:
+   node verify-db.js
+
+4. Jalankan aplikasi:
+   npm start
+   
+   Atau gunakan batch script (Windows):
+   run.bat
+
+5. Buka browser: http://localhost:3000
+
+════════════════════════════════════════════════════════════════
+
+⚙️ KONFIGURASI DATABASE (.env):
+
+DB_HOST=localhost         # IP PostgreSQL
+DB_PORT=5432              # Port PostgreSQL
+DB_NAME=dw_penjualan      # Nama database
+DB_USER=postgres          # Username
+DB_PASSWORD=root          # Password
+PORT=3000                 # Port aplikasi
+
+════════════════════════════════════════════════════════════════
+
+📋 TABEL YANG DIPERLUKAN:
+
+1. customers
+   - customer_id (PK)
+   - customer_name
+
+2. transactions
+   - transaction_id (PK)
+   - customer_id (FK)
+   - product_id (FK)
+   - transaction_date
+   - quantity
+   - total_amount
+
+3. products
+   - product_id (PK)
+   - product_name
+   - category
+
+💡 Jika tabel belum ada, import file SQL:
+   psql -U postgres -d dw_penjualan < dw_penjualan.sql
+
+════════════════════════════════════════════════════════════════
+
+🎯 FITUR APLIKASI:
+
+📊 Dashboard:
+   - KPI utama (Total Pelanggan, Transaksi, Revenue, dll)
+   - Visualisasi data overview
+
+👥 Segmentasi Pelanggan (RFM Analysis):
+   - Champions (pelanggan terbaik)
+   - Loyal Customers (pelanggan setia)
+   - Potential Loyalists (calon pelanggan setia)
+   - At Risk (pelanggan berisiko)
+   - Cant Lose Them (mantan pelanggan valuable)
+   
+   - Rekomendasi strategi marketing per segmen
+   - Filter dan tabel detail pelanggan
+
+📅 Analisis Musiman:
+   - Tren penjualan bulanan (Revenue & Quantity)
+   - Pola musiman per produk
+   - Rekomendasi inventory optimization
+   - Filter produk dan analisis detail
+
+════════════════════════════════════════════════════════════════
+
+🔧 TROUBLESHOOTING:
+
+❌ Error: "Connection refused"
+   → PostgreSQL tidak berjalan
+   → Cek konfigurasi di .env
+
+❌ Error: "Database does not exist"
+   → Buat database: psql -U postgres -c "CREATE DATABASE dw_penjualan;"
+
+❌ Error: "Relation 'customers' does not exist"
+   → Import SQL: psql -U postgres -d dw_penjualan < dw_penjualan.sql
+
+❌ Error: "Port 3000 already in use"
+   → Ubah PORT di .env ke 3001, 3002, dst
+
+════════════════════════════════════════════════════════════════
+
+📖 DOKUMENTASI:
+
+- Baca SETUP_INSTRUCTIONS.md untuk setup lengkap
+- Baca README.md untuk dokumentasi detail
+- File API endpoints tersedia di server.js
+
+════════════════════════════════════════════════════════════════
+
+✨ SELAMAT! Aplikasi siap digunakan! ✨
+
+Buka http://localhost:3000 di browser Anda
+
+════════════════════════════════════════════════════════════════
