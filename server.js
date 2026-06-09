@@ -11,28 +11,94 @@ app.use(cors());
 app.use(express.json());
 app.use(express.static('public'));
 
-// Database connection
-const pool = new Pool({
-  host: process.env.DB_HOST,
-  port: process.env.DB_PORT,
-  database: process.env.DB_NAME,
-  user: process.env.DB_USER,
-  password: process.env.DB_PASSWORD,
-});
+// Database connection (supports DATABASE_URL or DB_* env vars)
+let pool = null;
+let hasDb = false;
 
-// Test connection
-pool.connect((err) => {
-  if (err) {
-    console.error('Database connection error:', err);
-  } else {
-    console.log('✓ Connected to PostgreSQL dw_penjualan');
+function createPoolFromEnv() {
+  if (process.env.DATABASE_URL) {
+    return new Pool({ connectionString: process.env.DATABASE_URL, ssl: { rejectUnauthorized: false } });
   }
-});
+
+  if (process.env.DB_HOST && process.env.DB_USER && process.env.DB_NAME) {
+    return new Pool({
+      host: process.env.DB_HOST,
+      port: process.env.DB_PORT,
+      database: process.env.DB_NAME,
+      user: process.env.DB_USER,
+      password: process.env.DB_PASSWORD,
+    });
+  }
+
+  return null;
+}
+
+pool = createPoolFromEnv();
+
+async function testConnection() {
+  if (!pool) return false;
+  try {
+    const client = await pool.connect();
+    client.release();
+    return true;
+  } catch (err) {
+    console.error('Database connection error:', err.message || err);
+    return false;
+  }
+}
+
+(async () => {
+  hasDb = await testConnection();
+  if (hasDb) console.log('✓ Connected to PostgreSQL dw_penjualan');
+  else console.log('⚠️ No database connection. Server will use fallback sample data.');
+})();
+
+// --- Fallback sample data helpers ---
+function getSegmentasiPelangganSample() {
+  const rows = [
+    { customer_id: 1, customer_name: 'Budi', recency_days: 10, frequency: 5, monetary: 125000.0, r_score: 4, f_score: 3, m_score: 3, rfm_total: 10, segment: 'VIP' },
+    { customer_id: 2, customer_name: 'Siti', recency_days: 40, frequency: 2, monetary: 45000.0, r_score: 2, f_score: 2, m_score: 2, rfm_total: 6, segment: 'Casual' }
+  ];
+  const segments = {};
+  rows.forEach(row => {
+    if (!segments[row.segment]) segments[row.segment] = { count: 0, total_value: 0 };
+    segments[row.segment].count += 1;
+    segments[row.segment].total_value += parseFloat(row.monetary);
+  });
+  return { rows, segments };
+}
+
+function getAnalisisMusimanSample() {
+  const monthlyTrend = [
+    { tahun: 2024, bulan: 1, nama_bulan: 'Jan', total_revenue: 120000, total_quantity: 300 },
+    { tahun: 2024, bulan: 2, nama_bulan: 'Feb', total_revenue: 150000, total_quantity: 350 },
+    { tahun: 2024, bulan: 3, nama_bulan: 'Mar', total_revenue: 180000, total_quantity: 400 }
+  ];
+  const productPattern = {
+    'Produk A': [{ tahun: 2024, bulan: 1, quantity: 100, revenue: 40000 }, { tahun: 2024, bulan: 2, quantity: 120, revenue: 48000 }]
+  };
+  return { detailData: [], monthlyTrend, productPattern };
+}
+
+function getDashboardSummarySample() {
+  return {
+    totalCustomers: { count: 42 },
+    totalTransactions: { count: 128 },
+    totalRevenue: { total: 12345678.9 },
+    totalProducts: { count: 27 },
+    avgTransactionValue: { avg: 96321.5 }
+  };
+}
 
 // API Endpoints
 
 // 1. Segmentasi Pelanggan (RFM Analysis)
 app.get('/api/segmentasi-pelanggan', async (req, res) => {
+  if (!hasDb) {
+    const sample = getSegmentasiPelangganSample();
+    return res.json({ data: sample.rows, summary: sample.segments });
+  }
+
   try {
     const query = `
       WITH customer_metrics AS (
@@ -84,21 +150,14 @@ app.get('/api/segmentasi-pelanggan', async (req, res) => {
     `;
 
     const result = await pool.query(query);
-    
-    // Calculate summary statistics
     const segments = {};
     result.rows.forEach(row => {
-      if (!segments[row.segment]) {
-        segments[row.segment] = { count: 0, total_value: 0 };
-      }
+      if (!segments[row.segment]) segments[row.segment] = { count: 0, total_value: 0 };
       segments[row.segment].count += 1;
       segments[row.segment].total_value += parseFloat(row.monetary);
     });
 
-    res.json({
-      data: result.rows,
-      summary: segments
-    });
+    res.json({ data: result.rows, summary: segments });
   } catch (error) {
     console.error('Error:', error);
     res.status(500).json({ error: error.message });
@@ -107,6 +166,10 @@ app.get('/api/segmentasi-pelanggan', async (req, res) => {
 
 // 2. Analisis Pola Musiman
 app.get('/api/analisis-musiman', async (req, res) => {
+  if (!hasDb) {
+    return res.json(getAnalisisMusimanSample());
+  }
+
   try {
     const query = `
       SELECT 
@@ -178,6 +241,10 @@ app.get('/api/analisis-musiman', async (req, res) => {
 
 // 3. Dashboard Summary
 app.get('/api/dashboard-summary', async (req, res) => {
+  if (!hasDb) {
+    return res.json(getDashboardSummarySample());
+  }
+
   try {
     const queries = [
       {
@@ -227,6 +294,6 @@ app.listen(port, () => {
 });
 
 process.on('SIGINT', () => {
-  pool.end();
+  if (pool) pool.end();
   process.exit();
 });
