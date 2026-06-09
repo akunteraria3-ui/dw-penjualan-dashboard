@@ -1,0 +1,27 @@
+services:
+  - type: web
+    name: dw-penjualan-dashboard
+    env: node
+    plan: free
+    buildCommand: npm install
+    startCommand: node server.js
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 3000
+      - key: DB_HOST
+        scope: shared
+      - key: DB_PORT
+        value: 5432
+      - key: DB_NAME
+        scope: shared
+      - key: DB_USER
+        scope: shared
+      - key: DB_PASSWORD
+        scope: shared
+
+databases:
+  - name: dw-penjualan-db
+    databaseName: dw_penjualan
+    plan: free

@@ -1,3 +1,8 @@
+// API Configuration
+const API_BASE = window.location.hostname === 'localhost' 
+  ? '' 
+  : 'https://dw-penjualan-api.onrender.com';
+
 // Global variables
 let segmentData = [];
 let musianData = [];
@@ -73,7 +78,7 @@ function formatNumber(value) {
 async function loadDashboard() {
     showLoading();
     try {
-        const response = await fetch('/api/dashboard-summary');
+        const response = await fetch(`${API_BASE}/api/dashboard-summary`);
         const data = await response.json();
         
         if (data.error) {
@@ -147,7 +152,7 @@ function createDashboardChart(data) {
 async function loadSegmentasi() {
     showLoading();
     try {
-        const response = await fetch('/api/segmentasi-pelanggan');
+        const response = await fetch(`${API_BASE}/api/segmentasi-pelanggan`);
         const result = await response.json();
         
         if (result.error) {
@@ -314,7 +319,7 @@ function filterSegmentTable() {
 async function loadMusiman() {
     showLoading();
     try {
-        const response = await fetch('/api/analisis-musiman');
+        const response = await fetch(`${API_BASE}/api/analisis-musiman`);
         const result = await response.json();
         
         if (result.error) {
