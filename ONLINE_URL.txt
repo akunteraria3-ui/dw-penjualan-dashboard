@@ -1,0 +1,6 @@
+Static online site (fallback sample data):
+https://cdn.jsdelivr.net/gh/akunteraria3-ui/dw-penjualan-dashboard@main/public/index.html
+
+Notes:
+- This uses the public GitHub repository content via jsDelivr.
+- The frontend now falls back to sample data if the API backend is unavailable.

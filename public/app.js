@@ -1,7 +1,41 @@
 // API Configuration
-const API_BASE = window.location.hostname === 'localhost' 
-  ? '' 
+const API_BASE = window.location.hostname === 'localhost'
+  ? ''
   : 'https://dw-penjualan-api.onrender.com';
+
+const fallbackData = {
+    dashboard: {
+        totalCustomers: { count: 42 },
+        totalTransactions: { count: 128 },
+        totalRevenue: { total: 12345678.90 },
+        avgTransactionValue: { avg: 96321.50 },
+        totalProducts: { count: 27 }
+    },
+    segmentasi: {
+        data: [
+            { customer_id: 1, customer_name: 'Budi', recency_days: 10, frequency: 5, monetary: 125000.00, r_score: 4, f_score: 3, m_score: 3, rfm_total: 10, segment: 'VIP' },
+            { customer_id: 2, customer_name: 'Siti', recency_days: 40, frequency: 2, monetary: 45000.00, r_score: 2, f_score: 2, m_score: 2, rfm_total: 6, segment: 'Casual' },
+            { customer_id: 3, customer_name: 'Andi', recency_days: 25, frequency: 3, monetary: 75000.00, r_score: 3, f_score: 2, m_score: 2, rfm_total: 7, segment: 'Loyal' }
+        ],
+        summary: {
+            VIP: { count: 1, total_value: 125000.00 },
+            Casual: { count: 1, total_value: 45000.00 },
+            Loyal: { count: 1, total_value: 75000.00 }
+        }
+    },
+    musiman: {
+        detailData: [
+            { tahun: 2025, bulan: 1, nama_bulan: 'Jan', product_name: 'Produk A', category: 'Kategori 1', total_quantity: 100, total_revenue: 40000.00, rata_rata_transaksi: 400.00 },
+            { tahun: 2025, bulan: 2, nama_bulan: 'Feb', product_name: 'Produk A', category: 'Kategori 1', total_quantity: 120, total_revenue: 48000.00, rata_rata_transaksi: 400.00 },
+            { tahun: 2025, bulan: 3, nama_bulan: 'Mar', product_name: 'Produk B', category: 'Kategori 2', total_quantity: 90, total_revenue: 36000.00, rata_rata_transaksi: 400.00 }
+        ],
+        monthlyTrend: [
+            { tahun: 2025, bulan: 1, nama_bulan: 'Jan', total_revenue: 40000.00, total_quantity: 100 },
+            { tahun: 2025, bulan: 2, nama_bulan: 'Feb', total_revenue: 48000.00, total_quantity: 120 },
+            { tahun: 2025, bulan: 3, nama_bulan: 'Mar', total_revenue: 36000.00, total_quantity: 90 }
+        ]
+    }
+};
 
 // Global variables
 let segmentData = [];
@@ -82,27 +116,25 @@ async function loadDashboard() {
         const data = await response.json();
         
         if (data.error) {
-            console.error('Error:', data.error);
-            hideLoading();
-            return;
+            throw new Error(data.error);
         }
         
-        // Update KPI values
-        document.getElementById('totalCustomers').textContent = formatNumber(data.totalCustomers.count);
-        document.getElementById('totalTransactions').textContent = formatNumber(data.totalTransactions.count);
-        document.getElementById('totalRevenue').textContent = formatCurrency(data.totalRevenue.total);
-        document.getElementById('avgTransaction').textContent = formatCurrency(data.avgTransactionValue.avg);
-        document.getElementById('totalProducts').textContent = formatNumber(data.totalProducts.count);
-        
-        // Create dashboard summary chart
-        createDashboardChart(data);
-        
+        updateDashboard(data);
     } catch (error) {
-        console.error('Error loading dashboard:', error);
-        alert('Gagal memuat data dashboard. Pastikan server berjalan.');
+        console.warn('Falling back to sample dashboard data:', error);
+        updateDashboard(fallbackData.dashboard);
     } finally {
         hideLoading();
     }
+}
+
+function updateDashboard(data) {
+    document.getElementById('totalCustomers').textContent = formatNumber(data.totalCustomers.count);
+    document.getElementById('totalTransactions').textContent = formatNumber(data.totalTransactions.count);
+    document.getElementById('totalRevenue').textContent = formatCurrency(data.totalRevenue.total);
+    document.getElementById('avgTransaction').textContent = formatCurrency(data.avgTransactionValue.avg);
+    document.getElementById('totalProducts').textContent = formatNumber(data.totalProducts.count);
+    createDashboardChart(data);
 }
 
 function createDashboardChart(data) {
@@ -156,22 +188,22 @@ async function loadSegmentasi() {
         const result = await response.json();
         
         if (result.error) {
-            console.error('Error:', result.error);
-            hideLoading();
-            return;
+            throw new Error(result.error);
         }
         
         segmentData = result.data;
-        
-        // Create visualizations
         createSegmentDistChart(result.summary);
         createMonetaryPerSegmentChart(result.summary);
         populateSegmentTable(segmentData);
         populateSegmentFilter(segmentData);
-        
     } catch (error) {
-        console.error('Error loading segmentasi:', error);
-        alert('Gagal memuat data segmentasi pelanggan.');
+        console.warn('Falling back to sample segmentasi data:', error);
+        const result = fallbackData.segmentasi;
+        segmentData = result.data;
+        createSegmentDistChart(result.summary);
+        createMonetaryPerSegmentChart(result.summary);
+        populateSegmentTable(segmentData);
+        populateSegmentFilter(segmentData);
     } finally {
         hideLoading();
     }
@@ -323,23 +355,24 @@ async function loadMusiman() {
         const result = await response.json();
         
         if (result.error) {
-            console.error('Error:', result.error);
-            hideLoading();
-            return;
+            throw new Error(result.error);
         }
         
         musianData = result.detailData;
-        
-        // Create visualizations
         createMonthlyTrendChart(result.monthlyTrend);
         createRevenueByMonthChart(result.monthlyTrend);
         createQuantityByMonthChart(result.monthlyTrend);
         populateProductTable(result.detailData);
         populateProductFilter(result.detailData);
-        
     } catch (error) {
-        console.error('Error loading musiman:', error);
-        alert('Gagal memuat data analisis musiman.');
+        console.warn('Falling back to sample musiman data:', error);
+        const result = fallbackData.musiman;
+        musianData = result.detailData;
+        createMonthlyTrendChart(result.monthlyTrend);
+        createRevenueByMonthChart(result.monthlyTrend);
+        createQuantityByMonthChart(result.monthlyTrend);
+        populateProductTable(result.detailData);
+        populateProductFilter(result.detailData);
     } finally {
         hideLoading();
     }
