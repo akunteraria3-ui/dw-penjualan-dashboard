@@ -1,0 +1,100 @@
+# 🚀 QUICK START DEPLOYMENT CARD
+
+## Credentials to Remember
+
+```
+GitHub Username: ___________________________
+GitHub Repo URL: github.com/USERNAME/dw-penjualan-dashboard
+
+Render Web Service Name: dw-penjualan-api
+Render Static Site Name: dw-penjualan-dashboard
+
+Database Credentials (save these from Render):
+  - Host: _______________________________
+  - Port: 5432
+  - Database: dw_penjualan
+  - User: ________________________________
+  - Password: _____________________________
+```
+
+## Terminal Commands
+
+### Push to GitHub
+```bash
+cd "d:\muhammad hanafi\pert12"
+git remote add origin https://github.com/USERNAME/dw-penjualan-dashboard.git
+git branch -M main
+git push -u origin main
+```
+
+### Test Locally
+```bash
+cd "d:\muhammad hanafi\pert12"
+npm install
+node server.js
+# Then visit: http://localhost:3000
+```
+
+## Render.com Setup
+
+### 1. Web Service (Backend)
+- Build Command: `npm install`
+- Start Command: `node server.js`
+- Environment Variables:
+  ```
+  DB_HOST=<from PostgreSQL>
+  DB_PORT=5432
+  DB_NAME=dw_penjualan
+  DB_USER=<your user>
+  DB_PASSWORD=<your password>
+  NODE_ENV=production
+  ```
+
+### 2. PostgreSQL Database
+- Database Name: `dw_penjualan`
+- Keep defaults for port (5432)
+- Copy connection string
+
+### 3. Static Site (Frontend)
+- Publish Directory: `public`
+- Build Command: (leave empty)
+
+## Testing URLs
+
+After deployment:
+
+```
+Backend: https://dw-penjualan-api.onrender.com
+API Test: https://dw-penjualan-api.onrender.com/api/dashboard-summary
+Frontend: https://dw-penjualan-dashboard.onrender.com
+```
+
+## Important Files
+
+| File | Purpose |
+|------|---------|
+| `DEPLOYMENT_GUIDE.md` | Full step-by-step guide |
+| `PRODUCTION_READY.md` | Checklist & overview |
+| `server.js` | Backend |
+| `public/app.js` | Frontend (auto-detects API URL) |
+| `render.yaml` | Render config (optional) |
+
+## Common Issues & Solutions
+
+| Issue | Solution |
+|-------|----------|
+| API returns 404 | Check Database connection, verify table names |
+| Frontend can't connect | Verify Backend URL in app.js, check CORS settings |
+| "Database not found" | Run SQL to create schema, then populate tables |
+| Service keeps sleeping | Free tier auto-sleeps after 15min (normal) |
+
+## Useful Links
+
+- GitHub: https://github.com
+- Render: https://render.com
+- PostgreSQL Free Tier: https://www.postgresql.org/
+- Chart.js Docs: https://www.chartjs.org/
+
+---
+
+**Next Step:** Follow DEPLOYMENT_GUIDE.md Step 1 →
